@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://c0jlfoi1sbrgt"]
+
+[ext_resource type="PackedScene" uid="uid://bbfsmh34qh1in" path="res://models/kenney_mini-market/Models/FBX format/floor.fbx" id="1_kk3b0"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_6axu5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w56kg"]
+size = Vector3(1, 0.5263672, 1)
+
+[node name="Piso3D" type="Node3D"]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+physics_material_override = SubResource("PhysicsMaterial_6axu5")
+
+[node name="floor" parent="StaticBody3D" instance=ExtResource("1_kk3b0")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2368164, 0)
+shape = SubResource("BoxShape3D_w56kg")

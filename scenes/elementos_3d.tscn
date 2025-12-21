@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://dhbqqwe5xec1d"]
+
+[ext_resource type="PackedScene" uid="uid://dvtsi06ttlxdp" path="res://models/kenney_mini-market/Models/FBX format/cash-register.fbx" id="1_csqfy"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_twrnb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d1mpa"]
+size = Vector3(0.8062744, 0.6482849, 0.9033203)
+
+[node name="CaixaRegistradora" type="Node3D"]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+physics_material_override = SubResource("PhysicsMaterial_twrnb")
+
+[node name="cash-register" parent="StaticBody3D" instance=ExtResource("1_csqfy")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0017700195, 0.32903183, 0.048339844)
+shape = SubResource("BoxShape3D_d1mpa")
