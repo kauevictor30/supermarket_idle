@@ -1,4 +1,4 @@
-extends StaticBody3D
+extends Node3D
 
 @export var nome_item: String = "Suco"
 @export var preco: float = 5.0

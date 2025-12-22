@@ -7,19 +7,19 @@
 radius = 0.4111328
 height = 1.0805664
 
-[node name="npc" type="Node3D"]
+[node name="npc" type="CharacterBody3D"]
 script = ExtResource("1_34xg4")
 
-[node name="CharacterBody3D" type="CharacterBody3D" parent="."]
+[node name="character-employee" parent="." instance=ExtResource("1_kdwfn")]
 
-[node name="character-employee" parent="CharacterBody3D" instance=ExtResource("1_kdwfn")]
-
-[node name="Skeleton3D" parent="CharacterBody3D/character-employee/character-employee" index="0"]
+[node name="Skeleton3D" parent="character-employee/character-employee" index="0"]
 bones/4/rotation = Quaternion(0, 0, -0.38268346, 0.9238795)
 bones/5/rotation = Quaternion(0, 0, 0.3826835, 0.9238796)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4597168, 0)
 shape = SubResource("CapsuleShape3D_34xg4")
 
-[editable path="CharacterBody3D/character-employee"]
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+
+[editable path="character-employee"]

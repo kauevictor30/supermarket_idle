@@ -5,13 +5,15 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_u58xb"]
 
-[node name="Prateleiras" type="Node3D"]
+[node name="Prateleiras" type="StaticBody3D"]
 script = ExtResource("1_u58xb")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="."]
+[node name="shelf-bags" parent="." instance=ExtResource("1_vj4oq")]
 
-[node name="shelf-bags" parent="StaticBody3D" instance=ExtResource("1_vj4oq")]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(0.82687044, 0, 0, 0, 1, 0, 0, 0, 0.7194289, 0, 0.5057158, 0)
 shape = SubResource("BoxShape3D_u58xb")
+
+[node name="Marker3D" type="Marker3D" parent="."]
+
+[editable path="shelf-bags"]
