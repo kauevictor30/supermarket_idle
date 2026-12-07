@@ -22,7 +22,6 @@ var _astar := AStarGrid2D.new()
 ## Célula -> móvel que ocupa a célula (para saber o que foi tocado).
 var _moveis_por_celula: Dictionary = {}
 var _timer_clientes: Timer
-var _teste: TesteFumaca
 
 @onready var construtor: ConstrutorLoja = $Construtor
 @onready var caixa: Caixa = $Caixa
@@ -44,9 +43,11 @@ func _ready() -> void:
 	camera.ponto_bloqueado_pela_ui = hud.ponto_sobre_ui
 	caixa.venda_realizada.connect(_ao_vender)
 
-	if GameManager.modo_teste:
-		_teste = TesteFumaca.new(self)
-		add_child(_teste)
+	var argumentos := OS.get_cmdline_user_args()
+	if "--smoke-test" in argumentos:
+		add_child(TesteFumaca.new(self))
+	elif "--capturas" in argumentos:
+		add_child(CapturaTela.new(self))
 
 	_gerar_cliente()
 

@@ -72,6 +72,20 @@ jobs:
           fi
           grep -q "SMOKE TEST OK" smoke.log
 
+      - name: Screenshots (renderização real com Xvfb + OpenGL)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri > /dev/null
+          timeout 300 xvfb-run -a -s "-screen 0 1920x1080x24" \
+            godot --path . --rendering-driver opengl3 --resolution 1920x1080 -- --capturas 2>&1 | tail -30
+          # Imprime as imagens no log (base64) para poderem ser inspecionadas sem baixar artefato.
+          for f in capturas/*.jpg; do
+            echo "=== CAPTURA $f"
+            base64 -w 2000 "$f"
+            echo "=== FIM $f"
+          done
+          rm -rf capturas
+
       - name: Configurar SDK Android e keystore de debug
         run: |
           keytool -genkeypair -v -keystore "$HOME/debug.keystore" -storepass android -alias androiddebugkey \

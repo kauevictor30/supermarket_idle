@@ -58,6 +58,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_ao_usar_mouse(evento)
 
 
+## Centraliza a câmera num ponto (e opcionalmente muda o zoom).
+func focar(novo_alvo: Vector3, novo_zoom: float = size) -> void:
+	alvo = novo_alvo
+	size = clampf(novo_zoom, zoom_minimo, zoom_maximo)
+	_atualizar_transform()
+
+
 # --- Toque (celular) ---------------------------------------------------------------
 
 func _ao_tocar(evento: InputEventScreenTouch) -> void:

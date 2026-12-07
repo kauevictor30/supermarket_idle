@@ -34,7 +34,8 @@ var _dados_expositores: Dictionary = {}
 
 
 func _ready() -> void:
-	modo_teste = "--smoke-test" in OS.get_cmdline_user_args()
+	var argumentos := OS.get_cmdline_user_args()
+	modo_teste = "--smoke-test" in argumentos or "--capturas" in argumentos
 	if not modo_teste:
 		carregar()
 		var timer := Timer.new()
