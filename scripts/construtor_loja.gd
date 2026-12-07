@@ -41,7 +41,7 @@ const CELULA_RETORNO_GARRAFAS := Vector2i(4, 0)
 
 const DISTANCIA_ABRIR_PORTA := 1.4
 ## Tom das "casas escuras" do xadrez do piso (multiplica a textura).
-const COR_PISO_ESCURO := Color(0.86, 0.84, 0.98)
+const COR_PISO_ESCURO := Color(0.8, 0.78, 0.96)
 
 var _anim_porta: AnimationPlayer
 var _porta_aberta := false
