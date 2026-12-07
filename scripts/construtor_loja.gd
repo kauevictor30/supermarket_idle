@@ -40,6 +40,8 @@ const JANELAS_LATERAL := [1, 4]
 const CELULA_RETORNO_GARRAFAS := Vector2i(4, 0)
 
 const DISTANCIA_ABRIR_PORTA := 1.4
+## Tom das "casas escuras" do xadrez do piso (multiplica a textura).
+const COR_PISO_ESCURO := Color(0.86, 0.84, 0.98)
 
 var _anim_porta: AnimationPlayer
 var _porta_aberta := false
@@ -92,23 +94,35 @@ func _construir() -> void:
 
 
 func _construir_piso(raiz: Node3D) -> void:
-	# MultiMesh = 1 draw call para todos os ladrilhos. No celular isso faz diferença.
+	# MultiMesh = 1 draw call para vários ladrilhos. No celular isso faz diferença.
+	# Usamos dois: um para as casas claras e outro (tingido) para as escuras do xadrez.
 	var modelo := PISO.instantiate()
 	var malha_original: MeshInstance3D = modelo.find_children("*", "MeshInstance3D", true, false)[0]
-	var multimesh := MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = malha_original.mesh
-	multimesh.instance_count = (LARGURA + 1) * (PROFUNDIDADE + 1)
-	var i := 0
+	var malha := malha_original.mesh
+	var material_escuro: StandardMaterial3D = malha_original.get_active_material(0).duplicate()
+	material_escuro.albedo_color = COR_PISO_ESCURO
+	modelo.free()
+
+	var casas: Array[Array] = [[], []]
 	for x in range(LARGURA + 1):
 		for z in range(PROFUNDIDADE + 1):
-			multimesh.set_instance_transform(i, Transform3D(Basis(), Grade.centro_de(Vector2i(x, z))))
-			i += 1
-	modelo.free()
+			casas[(x + z) % 2].append(Grade.centro_de(Vector2i(x, z)))
+	raiz.add_child(_criar_multimesh("PisoClaro", malha, casas[0], null))
+	raiz.add_child(_criar_multimesh("PisoEscuro", malha, casas[1], material_escuro))
+
+
+func _criar_multimesh(nome: String, malha: Mesh, posicoes: Array, material: Material) -> MultiMeshInstance3D:
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = malha
+	multimesh.instance_count = posicoes.size()
+	for i in posicoes.size():
+		multimesh.set_instance_transform(i, Transform3D(Basis(), posicoes[i]))
 	var instancia := MultiMeshInstance3D.new()
-	instancia.name = "Piso"
+	instancia.name = nome
 	instancia.multimesh = multimesh
-	raiz.add_child(instancia)
+	instancia.material_override = material
+	return instancia
 
 
 func _construir_calcada(raiz: Node3D) -> void:

@@ -51,6 +51,9 @@ var _anim: AnimationPlayer
 var _recipiente: Node3D
 var _tween_balao: Tween
 
+## Malha da sombrinha redonda, criada uma vez e compartilhada por todos os clientes.
+static var _malha_sombra: PlaneMesh
+
 @onready var _modelo: Node3D = $Modelo
 @onready var _mao: Node3D = $Mao
 @onready var _frente: Node3D = $Frente
@@ -61,6 +64,7 @@ func _ready() -> void:
 	add_to_group("clientes")
 	_preparar_animacoes()
 	_pintar_roupa()
+	_criar_sombra()
 	_montar_lista_compras()
 	_balao.visible = false
 	estado = Estado.ENTRANDO
@@ -246,6 +250,33 @@ func _pintar_roupa() -> void:
 			malha.material_override = copia
 	var escala := randf_range(0.92, 1.08)
 	_modelo.scale = Vector3.ONE * escala
+
+
+## Sombra "de mentirinha": um círculo escuro e desfocado no chão.
+## Mais barato que sombra em tempo real e combina com o estilo fofo.
+func _criar_sombra() -> void:
+	if _malha_sombra == null:
+		var gradiente := Gradient.new()
+		gradiente.set_color(0, Color(0, 0, 0, 0.35))
+		gradiente.set_color(1, Color(0, 0, 0, 0))
+		var textura := GradientTexture2D.new()
+		textura.gradient = gradiente
+		textura.fill = GradientTexture2D.FILL_RADIAL
+		textura.fill_from = Vector2(0.5, 0.5)
+		textura.fill_to = Vector2(0.5, 0.0)
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.albedo_texture = textura
+		_malha_sombra = PlaneMesh.new()
+		_malha_sombra.size = Vector2(0.6, 0.6)
+		_malha_sombra.material = material
+	var sombra := MeshInstance3D.new()
+	sombra.name = "Sombra"
+	sombra.mesh = _malha_sombra
+	sombra.position.y = 0.03
+	sombra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sombra)
 
 
 func _montar_lista_compras() -> void:
