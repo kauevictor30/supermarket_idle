@@ -23,8 +23,9 @@ const LIMITE_CESTA := 2
 ## Distribuição do tamanho da lista de compras (mais chance de listas pequenas).
 const TAMANHOS_LISTA := [1, 1, 2, 2, 2, 3, 3, 4, 5]
 const CORES_ROUPA := [
-	Color(1.0, 1.0, 1.0), Color(1.0, 0.8, 0.8), Color(0.8, 0.9, 1.0),
-	Color(1.0, 0.95, 0.7), Color(0.85, 1.0, 0.85), Color(0.95, 0.85, 1.0),
+	Color(1.0, 1.0, 1.0), Color(1.0, 0.5, 0.5), Color(0.5, 0.68, 1.0),
+	Color(1.0, 0.82, 0.3), Color(0.55, 1.0, 0.5), Color(0.78, 0.55, 1.0),
+	Color(1.0, 0.62, 0.28),
 ]
 
 @export var velocidade: float = 1.1

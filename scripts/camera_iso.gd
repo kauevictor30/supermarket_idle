@@ -15,7 +15,7 @@ signal toque_no_mundo(posicao: Vector3)
 const DISTANCIA_MAX_TOQUE := 14.0
 const DURACAO_MAX_TOQUE := 0.35
 
-@export var alvo: Vector3 = Vector3(4.5, 0.0, 4.5)
+@export var alvo: Vector3 = Vector3(4.8, 0.0, 3.8)
 ## Ângulos clássicos de isométrico: 45° na horizontal, ~35° de inclinação.
 @export var angulo_horizontal: float = 45.0
 @export var inclinacao: float = 35.264

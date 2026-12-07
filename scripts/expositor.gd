@@ -35,6 +35,9 @@ var nivel: int = 1
 var desbloqueado: bool = true
 var _pontos: Array[Vector3] = []
 
+## Material compartilhado que "acinzenta" o móvel bloqueado.
+static var _material_bloqueado: StandardMaterial3D
+
 @onready var _rotulo: Label3D = $Rotulo
 
 
@@ -153,7 +156,18 @@ func _atualizar_visual() -> void:
 			_rotulo.modulate = Color(1.0, 0.8, 0.3)
 		else:
 			_rotulo.modulate = Color.WHITE
-	# Móvel bloqueado fica "fantasma" (semitransparente).
-	for malha in find_children("*", "GeometryInstance3D", true, false):
-		if malha != _rotulo:
-			(malha as GeometryInstance3D).transparency = 0.0 if desbloqueado else 0.65
+	# Móvel bloqueado fica acinzentado: uma camada (overlay) cinza por cima
+	# do material original. Funciona em qualquer renderer, inclusive no
+	# Compatibility, que é o usado no celular.
+	var overlay: Material = null if desbloqueado else _obter_material_bloqueado()
+	for malha: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		malha.material_overlay = overlay
+
+
+static func _obter_material_bloqueado() -> StandardMaterial3D:
+	if _material_bloqueado == null:
+		_material_bloqueado = StandardMaterial3D.new()
+		_material_bloqueado.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_material_bloqueado.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_material_bloqueado.albedo_color = Color(0.6, 0.63, 0.68, 0.7)
+	return _material_bloqueado

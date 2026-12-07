@@ -104,21 +104,22 @@ func mostrar_aviso(texto: String) -> void:
 
 func _atualizar_tudo() -> void:
 	_rotulo_dinheiro.text = "R$ " + _formatar(GameManager.dinheiro)
-	_rotulo_clientes.text = "%d clientes" % GameManager.clientes_atendidos
+	var n := GameManager.clientes_atendidos
+	_rotulo_clientes.text = "%d %s" % [n, "cliente atendido" if n == 1 else "clientes atendidos"]
 
 	if GameManager.marketing_no_maximo():
 		_botao_marketing.text = "Marketing MÁX"
 		_botao_marketing.disabled = true
 	else:
 		var custo := GameManager.custo_marketing()
-		_botao_marketing.text = "Marketing Nv %d  ·  R$ %s" % [GameManager.nivel_marketing + 1, _formatar(custo)]
+		_botao_marketing.text = "Marketing %d  ·  R$ %s" % [GameManager.nivel_marketing + 1, _formatar(custo)]
 		_botao_marketing.disabled = not GameManager.pode_pagar(custo)
 
 	if GameManager.tem_repositor:
 		_botao_repositor.text = "Repositor contratado"
 		_botao_repositor.disabled = true
 	else:
-		_botao_repositor.text = "Contratar repositor  ·  R$ %s" % _formatar(GameManager.CUSTO_REPOSITOR)
+		_botao_repositor.text = "Repositor  ·  R$ %s" % _formatar(GameManager.CUSTO_REPOSITOR)
 		_botao_repositor.disabled = not GameManager.pode_pagar(GameManager.CUSTO_REPOSITOR)
 
 	_atualizar_painel_expositor()
@@ -183,14 +184,16 @@ func _criar_painel_melhorias(raiz: Control) -> void:
 	_painel_melhorias.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	raiz.add_child(_painel_melhorias)
 	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 12)
+	coluna.add_theme_constant_override("separation", 10)
 	_painel_melhorias.add_child(coluna)
-	var titulo := _novo_rotulo(30, COR_TEXTO)
+	var titulo := _novo_rotulo(24, COR_TEXTO)
 	titulo.text = "Melhorias"
 	coluna.add_child(titulo)
 	_botao_marketing = _novo_botao(GameManager.comprar_marketing)
+	_botao_marketing.add_theme_font_size_override("font_size", 24)
 	coluna.add_child(_botao_marketing)
 	_botao_repositor = _novo_botao(GameManager.comprar_repositor)
+	_botao_repositor.add_theme_font_size_override("font_size", 24)
 	coluna.add_child(_botao_repositor)
 	var recomecar := _novo_botao(GameManager.recomecar)
 	recomecar.text = "Recomeçar do zero"
