@@ -1,0 +1,117 @@
+# Gera o APK de Android a cada push.
+#
+# Passos: baixa o Godot 4.7 + export templates -> importa o projeto ->
+# roda o teste automático (smoke test) -> exporta o APK de debug ->
+# publica como artefato e como pré-release "demo" (link direto para o celular).
+name: Android APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_SERIE: "4.7"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Descobrir a versão do Godot (prefere stable)
+        id: versao
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tags=$(gh api "repos/godotengine/godot-builds/releases?per_page=100" --jq '.[].tag_name' | grep "^${GODOT_SERIE}[-.]" || true)
+          # A lista vem da mais nova para a mais antiga: pega o stable mais recente.
+          tag=$(echo "$tags" | grep -E -- "-stable$" | head -1)
+          [ -z "$tag" ] && tag=$(echo "$tags" | head -1)
+          if [ -z "$tag" ]; then echo "::error::Nenhuma versão ${GODOT_SERIE} encontrada"; exit 1; fi
+          echo "Usando Godot $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "pasta_templates=$(echo "$tag" | sed 's/-/./')" >> "$GITHUB_OUTPUT"
+
+      - name: Baixar Godot e export templates
+        env:
+          TAG: ${{ steps.versao.outputs.tag }}
+          PASTA: ${{ steps.versao.outputs.pasta_templates }}
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${TAG}"
+          wget -q "${base}/Godot_v${TAG}_linux.x86_64.zip"
+          unzip -q "Godot_v${TAG}_linux.x86_64.zip"
+          sudo mv "Godot_v${TAG}_linux.x86_64" /usr/local/bin/godot
+          wget -q "${base}/Godot_v${TAG}_export_templates.tpz"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${PASTA}"
+          unzip -q -j "Godot_v${TAG}_export_templates.tpz" "templates/*" -d "$HOME/.local/share/godot/export_templates/${PASTA}"
+          rm -f ./*.zip ./*.tpz
+          godot --version
+
+      - name: Importar o projeto
+        run: godot --headless --path . --import 2>&1 | tail -20
+
+      - name: Teste automático (smoke test)
+        run: |
+          set -o pipefail
+          timeout 300 godot --headless --path . -- --smoke-test 2>&1 | tee smoke.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" smoke.log; then
+            echo "::error::Erros de script durante o teste"; exit 1
+          fi
+          grep -q "SMOKE TEST OK" smoke.log
+
+      - name: Configurar SDK Android e keystore de debug
+        run: |
+          keytool -genkeypair -v -keystore "$HOME/debug.keystore" -storepass android -alias androiddebugkey \
+            -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p "$HOME/.config/godot"
+          for nome in editor_settings-4.tres "editor_settings-${GODOT_SERIE}.tres"; do
+            cat > "$HOME/.config/godot/$nome" <<CFG
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_SDK_ROOT}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/debug_keystore = "$HOME/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          CFG
+          done
+
+      - name: Exportar APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/supermercado-idle.apk 2>&1 | tail -40
+          test -s build/supermercado-idle.apk
+          ls -lh build/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supermercado-idle-apk
+          path: build/supermercado-idle.apk
+
+      - name: Publicar pré-release "demo" (download direto no celular)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete demo --yes --cleanup-tag 2>/dev/null || true
+          gh release create demo build/supermercado-idle.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Demo – $(date -u +'%d/%m/%Y %H:%M') UTC" \
+            --notes "APK de debug gerado automaticamente a partir do commit ${GITHUB_SHA::7} (branch ${GITHUB_REF_NAME}). No celular: baixe o .apk e permita instalar de fontes desconhecidas."

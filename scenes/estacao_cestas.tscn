@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/estacao_cestas.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://models/kenney_mini-market/Models/GLB format/shopping-basket.glb" id="2_cesta"]
+[ext_resource type="PackedScene" path="res://models/kenney_mini-market/Models/GLB format/shopping-cart.glb" id="3_carrinho"]
+
+[node name="EstacaoCestas" type="Node3D"]
+script = ExtResource("1_script")
+tamanho = Vector2i(1, 2)
+
+[node name="Cesta1" parent="." instance=ExtResource("2_cesta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+
+[node name="Cesta2" parent="." instance=ExtResource("2_cesta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -0.5)
+
+[node name="Cesta3" parent="." instance=ExtResource("2_cesta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -0.5)
+
+[node name="Carrinho1" parent="." instance=ExtResource("3_carrinho")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
+
+[node name="Carrinho2" parent="." instance=ExtResource("3_carrinho")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.62)
+
+[node name="PontoRetirada" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0.5)

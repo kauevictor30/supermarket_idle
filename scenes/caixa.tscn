@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/caixa.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://models/kenney_mini-market/Models/GLB format/cash-register.glb" id="2_registradora"]
+[ext_resource type="PackedScene" path="res://models/kenney_mini-market/Models/GLB format/character-employee.glb" id="3_operador"]
+
+[node name="Caixa" type="Node3D"]
+script = ExtResource("1_script")
+direcao_fila = Vector3(-1, 0, 0)
+tamanho = Vector2i(1, 2)
+max_vagas = 5
+
+[node name="Registradora" parent="." instance=ExtResource("2_registradora")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+
+[node name="Operador" parent="." instance=ExtResource("3_operador")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
+
+[node name="PontoAtendimento" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+
+[node name="Rotulo" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.004
+font_size = 44
+outline_size = 14
+text = "Caixa"

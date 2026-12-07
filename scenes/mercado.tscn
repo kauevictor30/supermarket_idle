@@ -1,0 +1,71 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/mercado.gd" id="1_mercado"]
+[ext_resource type="Script" path="res://scripts/construtor_loja.gd" id="2_construtor"]
+[ext_resource type="Script" path="res://scripts/camera_iso.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/expositores/gondola_salgadinhos.tscn" id="5_salgadinhos"]
+[ext_resource type="PackedScene" path="res://scenes/expositores/gondola_mercearia.tscn" id="6_mercearia"]
+[ext_resource type="PackedScene" path="res://scenes/expositores/freezers.tscn" id="7_freezers"]
+[ext_resource type="PackedScene" path="res://scenes/expositores/hortifruti.tscn" id="8_hortifruti"]
+[ext_resource type="PackedScene" path="res://scenes/caixa.tscn" id="9_caixa"]
+[ext_resource type="PackedScene" path="res://scenes/estacao_cestas.tscn" id="10_estacao"]
+[ext_resource type="PackedScene" path="res://scenes/expositores/padaria.tscn" id="11_padaria"]
+
+[sub_resource type="Environment" id="Environment_mercado"]
+background_mode = 1
+background_color = Color(0.56, 0.58, 0.62, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.6
+
+[node name="Mercado" type="Node3D"]
+script = ExtResource("1_mercado")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_mercado")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.9063, 0.3584, -0.2240, 0, 0.5299, 0.8480, 0.4226, -0.7686, 0.4803, 5, 8, 5)
+light_energy = 1.1
+shadow_enabled = true
+shadow_opacity = 0.6
+directional_shadow_max_distance = 40.0
+
+[node name="Construtor" type="Node3D" parent="."]
+script = ExtResource("2_construtor")
+
+[node name="Expositores" type="Node3D" parent="."]
+
+[node name="GondolaSalgadinhos" parent="Expositores" instance=ExtResource("5_salgadinhos")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 2.5)
+
+[node name="GondolaMercearia" parent="Expositores" instance=ExtResource("6_mercearia")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 4.5)
+
+[node name="Freezers" parent="Expositores" instance=ExtResource("7_freezers")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 0.5)
+
+[node name="Hortifruti" parent="Expositores" instance=ExtResource("8_hortifruti")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 2.5)
+
+[node name="Padaria" parent="Expositores" instance=ExtResource("11_padaria")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0.5)
+
+[node name="Caixa" parent="." instance=ExtResource("9_caixa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 5)
+
+[node name="EstacaoCestas" parent="." instance=ExtResource("10_estacao")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
+
+[node name="Clientes" type="Node3D" parent="."]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.707107, -0.408248, 0.57735, 0, 0.816497, 0.57735, -0.707107, -0.408248, 0.57735, 21.8, 17.3, 21.8)
+projection = 1
+size = 8.0
+script = ExtResource("3_camera")
+alvo = Vector3(4.5, 0, 4.5)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")
